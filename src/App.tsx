@@ -14,6 +14,7 @@ const models = [
   { id: 'sonnet', name: 'Claude Sonnet 5.5', desc: '快速处理日常任务', badge: '', vendor: 'claude' },
 ]
 const efforts = [
+  { name: 'Instant', seconds: 0 },
   { name: 'Low', seconds: 20 },
   { name: 'Medium', seconds: 30 },
   { name: 'High', seconds: 40 },
@@ -30,8 +31,8 @@ export default function App() {
   const [input, setInput] = useState('')
   const [model, setModel] = useState(models[0])
   const [hoveredModel, setHoveredModel] = useState(models[0])
-  const [effort, setEffort] = useState(efforts[1])
-  const [pendingEffort, setPendingEffort] = useState(efforts[1])
+  const [effort, setEffort] = useState(efforts[2])
+  const [pendingEffort, setPendingEffort] = useState(efforts[2])
   const [modelStep, setModelStep] = useState<'models' | 'efforts'>('models')
   const [pendingQuestion, setPendingQuestion] = useState('')
   const [opinion, setOpinion] = useState('')
@@ -89,9 +90,14 @@ export default function App() {
       ? [{ id, title: pendingQuestion.slice(0, 28), messages: [userMessage] }, ...prev]
       : prev.map(c => c.id === id ? { ...c, messages: [...c.messages, userMessage] } : c))
     setActiveId(id)
+    const reply: Message = { id: Date.now() + 1, role: 'assistant', text: answer, seconds: effort.seconds }
+    if (effort.seconds === 0) {
+      setChats(prev => prev.map(c => c.id === id ? { ...c, messages: [...c.messages, reply] } : c))
+      setThinking(false)
+      return
+    }
     setThinking(true)
     window.setTimeout(() => {
-      const reply: Message = { id: Date.now() + 1, role: 'assistant', text: answer, seconds: effort.seconds }
       setChats(prev => prev.map(c => c.id === id ? { ...c, messages: [...c.messages, reply] } : c))
       setThinking(false)
     }, effort.seconds * 1000)
