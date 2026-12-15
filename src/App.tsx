@@ -6,9 +6,9 @@ type Message = { id: number; role: 'user' | 'assistant'; text: string; seconds?:
 type Chat = { id: number; title: string; messages: Message[] }
 
 const models = [
-  { id: '5.2', name: 'FakeChatGPT 5.2', desc: '适用于日常任务', badge: '' },
-  { id: '5.2-thinking', name: 'FakeChatGPT 5.2 Thinking', desc: '更难的问题，更深入的思考', badge: 'PRO' },
-  { id: '5.2-pro', name: 'FakeChatGPT 5.2 Pro', desc: '研究与复杂任务的最佳选择', badge: 'PRO' },
+  { id: '5.2', name: 'ZeroTokenGPT 5.2', desc: '适用于日常任务', badge: '' },
+  { id: '5.2-thinking', name: 'ZeroTokenGPT 5.2 Thinking', desc: '更难的问题，更深入的思考', badge: 'PRO' },
+  { id: '5.2-pro', name: 'ZeroTokenGPT 5.2 Pro', desc: '研究与复杂任务的最佳选择', badge: 'PRO' },
 ]
 const efforts = [
   { name: '极速', seconds: 10 },
@@ -18,8 +18,8 @@ const efforts = [
   { name: '极深', seconds: 50 },
 ]
 
-function FakeIcon({ small = false }: { small?: boolean }) {
-  return <span className={`fake-icon ${small ? 'small' : ''}`}><span>F</span></span>
+function ZeroIcon({ small = false }: { small?: boolean }) {
+  return <span className={`zero-icon ${small ? 'small' : ''}`}><span>Z</span></span>
 }
 
 export default function App() {
@@ -83,7 +83,7 @@ export default function App() {
     {mobileSidebar && <button className="sidebar-scrim" aria-label="关闭侧边栏" onClick={() => setMobileSidebar(false)} />}
     <aside className={`sidebar ${!sidebarOpen ? 'collapsed' : ''} ${mobileSidebar ? 'mobile-open' : ''}`}>
       <div className="sidebar-top">
-        <button className="brand" onClick={newChat}><FakeIcon small /><span>FakeChatGPT</span></button>
+        <button className="brand" onClick={newChat}><ZeroIcon small /><span>ZeroTokenGPT</span></button>
         <button className="icon-btn desktop-collapse" aria-label="收起侧边栏" onClick={() => setSidebarOpen(false)}><PanelLeft size={19} /></button>
         <button className="icon-btn mobile-close" aria-label="关闭侧边栏" onClick={() => setMobileSidebar(false)}><X size={20} /></button>
       </div>
@@ -112,7 +112,7 @@ export default function App() {
             <button className="model-trigger" onClick={() => setModelOpen(!modelOpen)} aria-expanded={modelOpen}><span>{model.name}</span><ChevronDown size={16} /></button>
             {modelOpen && <><button className="menu-dismiss" aria-label="关闭模型菜单" onClick={() => setModelOpen(false)} /><div className="model-menu">
               <div className="menu-heading">模型</div>
-              {models.map(m => <button className="model-option" key={m.id} onClick={() => setModel(m)}><FakeIcon small /><span><strong>{m.name} {m.badge && <em>{m.badge}</em>}</strong><small>{m.desc}</small></span>{model.id === m.id && <Check size={17} />}</button>)}
+              {models.map(m => <button className="model-option" key={m.id} onClick={() => setModel(m)}><ZeroIcon small /><span><strong>{m.name} {m.badge && <em>{m.badge}</em>}</strong><small>{m.desc}</small></span>{model.id === m.id && <Check size={17} />}</button>)}
               <div className="menu-separator" />
               <div className="effort-label">思考强度 <span>{effort.seconds} 秒</span></div>
               <div className="effort-row">{efforts.map(e => <button key={e.name} title={`思考 ${e.seconds} 秒`} className={effort.name === e.name ? 'active' : ''} onClick={() => setEffort(e)}>{e.name}</button>)}</div>
@@ -127,7 +127,7 @@ export default function App() {
 
       <section className={`conversation ${messages.length ? 'has-messages' : ''}`}>
         {!messages.length ? <div className="welcome">
-          <div className="welcome-title"><FakeIcon /><h1>有什么可以帮忙的？</h1></div>
+          <div className="welcome-title"><ZeroIcon /><h1>有什么可以帮忙的？</h1></div>
           <Composer input={input} setInput={setInput} send={send} toolsOpen={toolsOpen} setToolsOpen={setToolsOpen} fileRef={fileRef} voice={voice} setVoice={setVoice} thinking={thinking} />
           <div className="suggestions">
             <button onClick={() => send('帮我构思一个创意项目')}><Sparkles size={16} />构思创意</button>
@@ -138,26 +138,26 @@ export default function App() {
         </div> : <div className="messages-wrap">
           <div className="messages">
             {messages.map(msg => <div className={`message ${msg.role}`} key={msg.id}>
-              {msg.role === 'assistant' && <FakeIcon small />}
+              {msg.role === 'assistant' && <ZeroIcon small />}
               <div className="message-content"><p>{msg.text}</p>{msg.role === 'assistant' && msg.seconds !== undefined && <div className="thought-meta">已思考{msg.seconds}秒，耗费0token</div>}{msg.role === 'assistant' && <div className="message-tools"><button title="复制" onClick={() => copyMessage(msg)}>{copied === msg.id ? <Check size={15} /> : <Copy size={15} />}</button><button title="好回答" onClick={() => alert('感谢你的反馈')}><ThumbsUp size={15} /></button><button title="改进回答" onClick={() => alert('感谢你的反馈')}><ThumbsDown size={15} /></button></div>}</div>
             </div>)}
-            {thinking && <div className="message assistant"><FakeIcon small /><div className="thinking"><span className="spinner" />正在思考 · {effort.name}（{effort.seconds} 秒）</div></div>}
+            {thinking && <div className="message assistant"><ZeroIcon small /><div className="thinking"><span className="spinner" />正在思考 · {effort.name}（{effort.seconds} 秒）</div></div>}
             <div ref={endRef} />
           </div>
-          <div className="bottom-composer"><Composer input={input} setInput={setInput} send={send} toolsOpen={toolsOpen} setToolsOpen={setToolsOpen} fileRef={fileRef} voice={voice} setVoice={setVoice} thinking={thinking} /><p className="disclaimer">FakeChatGPT 也可能会犯错。请核查重要信息。</p></div>
+          <div className="bottom-composer"><Composer input={input} setInput={setInput} send={send} toolsOpen={toolsOpen} setToolsOpen={setToolsOpen} fileRef={fileRef} voice={voice} setVoice={setVoice} thinking={thinking} /><p className="disclaimer">ZeroTokenGPT 也可能会犯错。请核查重要信息。</p></div>
         </div>}
       </section>
     </main>
 
     {searchOpen && <div className="modal-backdrop" onMouseDown={() => setSearchOpen(false)}><div className="search-modal" onMouseDown={e => e.stopPropagation()}><div className="search-field"><Search size={19} /><input autoFocus placeholder="搜索聊天……" value={query} onChange={e => setQuery(e.target.value)} /><button onClick={() => { setQuery(''); setSearchOpen(false) }}><X size={18} /></button></div><div className="search-results">{chats.filter(c => c.title.toLowerCase().includes(query.toLowerCase())).map(c => <button key={c.id} onClick={() => { setActiveId(c.id); setSearchOpen(false); setQuery('') }}><MessageSquare size={17} /><span>{c.title}</span><ChevronRight size={16} /></button>)}{!chats.some(c => c.title.toLowerCase().includes(query.toLowerCase())) && <p>没有找到相关聊天</p>}</div></div></div>}
-    {pendingQuestion && <div className="modal-backdrop opinion-backdrop"><div className="opinion-modal" role="dialog" aria-modal="true" aria-labelledby="opinion-title"><div className="opinion-heading"><div><span className="opinion-eyebrow">先听听你的想法</span><h2 id="opinion-title">你自己对这个问题有什么看法吗？</h2></div><button className="icon-btn" aria-label="关闭" onClick={() => setPendingQuestion('')}><X size={20} /></button></div><div className="question-preview">{pendingQuestion}</div><textarea autoFocus aria-label="输入你自己的看法" placeholder="写下你的看法，FakeChatGPT 会认真思考……" value={opinion} onChange={e => setOpinion(e.target.value)} onKeyDown={e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') submitOpinion() }} /><div className="opinion-footer"><span>{model.name} · {effort.name} · {effort.seconds} 秒</span><button disabled={!opinion.trim()} onClick={submitOpinion}>提交看法 <ArrowUp size={17} /></button></div></div></div>}
+    {pendingQuestion && <div className="modal-backdrop opinion-backdrop"><div className="opinion-modal" role="dialog" aria-modal="true" aria-labelledby="opinion-title"><div className="opinion-heading"><div><span className="opinion-eyebrow">先听听你的想法</span><h2 id="opinion-title">你自己对这个问题有什么看法吗？</h2></div><button className="icon-btn" aria-label="关闭" onClick={() => setPendingQuestion('')}><X size={20} /></button></div><div className="question-preview">{pendingQuestion}</div><textarea autoFocus aria-label="输入你自己的看法" placeholder="写下你的看法，ZeroTokenGPT 会认真思考……" value={opinion} onChange={e => setOpinion(e.target.value)} onKeyDown={e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') submitOpinion() }} /><div className="opinion-footer"><span>{model.name} · {effort.name} · {effort.seconds} 秒</span><button disabled={!opinion.trim()} onClick={submitOpinion}>提交看法 <ArrowUp size={17} /></button></div></div></div>}
     {voice && <div className="voice-overlay"><button className="voice-close" onClick={() => setVoice(false)}><X size={22} /></button><div className="voice-orb"><AudioLines size={38} /></div><h2>正在聆听</h2><p>语音模式界面演示</p><button className="end-voice" onClick={() => setVoice(false)}>结束</button></div>}
   </div>
 }
 
 function Composer({ input, setInput, send, toolsOpen, setToolsOpen, fileRef, voice, setVoice, thinking }: any) {
   return <div className="composer">
-    <textarea aria-label="给 FakeChatGPT 发送消息" rows={1} placeholder="询问任何问题" value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } }} />
+    <textarea aria-label="给 ZeroTokenGPT 发送消息" rows={1} placeholder="询问任何问题" value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } }} />
     <div className="composer-tools">
       <div className="left-tools">
         <div className="tools-wrap"><button className="round-tool" title="添加附件和工具" onClick={() => setToolsOpen(!toolsOpen)}><Plus size={21} /></button>{toolsOpen && <><button className="menu-dismiss" aria-label="关闭工具菜单" onClick={() => setToolsOpen(false)} /><div className="tools-menu"><button onClick={() => { fileRef.current?.click(); setToolsOpen(false) }}><Image size={18} />添加照片和文件</button><button onClick={() => { setInput('帮我深入思考：'); setToolsOpen(false) }}><Lightbulb size={18} />深入思考</button><button onClick={() => { setInput('请搜索并总结：'); setToolsOpen(false) }}><Globe2 size={18} />网络搜索</button></div></>}</div>
