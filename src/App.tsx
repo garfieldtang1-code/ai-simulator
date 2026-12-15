@@ -42,7 +42,7 @@ export default function App() {
   const [mobileSidebar, setMobileSidebar] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
-  const [thinking, setThinking] = useState(false)
+  const [thinkingTasks, setThinkingTasks] = useState<Record<number, { name: string; seconds: number }>>({})
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [settingsTab, setSettingsTab] = useState<'general' | 'personalization'>('general')
   const [fontSize, setFontSize] = useState<'compact' | 'standard' | 'large'>('standard')
@@ -59,8 +59,9 @@ export default function App() {
   const endRef = useRef<HTMLDivElement>(null)
   const activeChat = chats.find(c => c.id === activeId)
   const messages = activeChat?.messages ?? []
+  const activeThinking = activeId === null ? undefined : thinkingTasks[activeId]
 
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages, thinking])
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages, activeThinking])
   useEffect(() => {
     const close = (e: KeyboardEvent) => { if (e.key === 'Escape') { setSearchOpen(false); setModelOpen(false); setToolsOpen(false); setSettingsOpen(false); setPricingOpen(false) } }
     const syncUsage = () => { setUsageOpen(window.location.hash === '#usage'); setProfileOpen(window.location.hash === '#profile') }
@@ -75,7 +76,7 @@ export default function App() {
   function newChat() { closeUsage(); setActiveId(null); setInput(''); setMobileSidebar(false) }
   function send(text = input) {
     const clean = text.trim()
-    if (!clean || thinking) return
+    if (!clean || (activeId !== null && thinkingTasks[activeId])) return
     setPendingQuestion(clean)
     setOpinion('')
     setInput('')
@@ -93,16 +94,23 @@ export default function App() {
     const reply: Message = { id: Date.now() + 1, role: 'assistant', text: answer, seconds: effort.seconds }
     if (effort.seconds === 0) {
       setChats(prev => prev.map(c => c.id === id ? { ...c, messages: [...c.messages, reply] } : c))
-      setThinking(false)
       return
     }
-    setThinking(true)
+    setThinkingTasks(prev => ({ ...prev, [id]: { name: effort.name, seconds: effort.seconds } }))
     window.setTimeout(() => {
       setChats(prev => prev.map(c => c.id === id ? { ...c, messages: [...c.messages, reply] } : c))
-      setThinking(false)
+      setThinkingTasks(prev => {
+        const next = { ...prev }
+        delete next[id]
+        return next
+      })
     }, effort.seconds * 1000)
   }
-  function removeChat(id: number) { setChats(prev => prev.filter(c => c.id !== id)); if (activeId === id) setActiveId(null) }
+  function removeChat(id: number) {
+    setChats(prev => prev.filter(c => c.id !== id))
+    setThinkingTasks(prev => { const next = { ...prev }; delete next[id]; return next })
+    if (activeId === id) setActiveId(null)
+  }
   function copyMessage(msg: Message) { navigator.clipboard?.writeText(msg.text); setCopied(msg.id); setTimeout(() => setCopied(null), 1200) }
 
   return <div className={`app-shell theme-${theme} font-${fontSize} ${animations ? '' : 'animations-off'}`}>
@@ -158,7 +166,7 @@ export default function App() {
       {profileOpen ? <ProfilePage language={language} chatCount={chats.length} onUsage={showUsage} onSettings={() => setSettingsOpen(true)} onUpgrade={() => { setPricingOpen(true); setStockMessage('') }} /> : usageOpen ? <UsagePage language={language} onUpgrade={() => { setPricingOpen(true); setStockMessage('') }} /> : <section className={`conversation ${messages.length ? 'has-messages' : ''}`}>
         {!messages.length ? <div className="welcome">
           <div className="welcome-title"><div className="antigravity-logo">D</div><h1>{language === 'zh' ? '很高兴见到你，User。接下来做什么？' : 'Good to see you, User. What’s next?'}</h1></div>
-          <Composer input={input} setInput={setInput} send={send} toolsOpen={toolsOpen} setToolsOpen={setToolsOpen} fileRef={fileRef} thinking={thinking} language={language} />
+          <Composer input={input} setInput={setInput} send={send} toolsOpen={toolsOpen} setToolsOpen={setToolsOpen} fileRef={fileRef} thinking={!!activeThinking} language={language} />
           {showSuggestions && <div className="suggestions">
             <button onClick={() => send('帮我构思一个创意项目')}><Sparkles size={16} />构思创意</button>
             <button onClick={() => send('帮我制定今天的学习计划')}><Lightbulb size={16} />制定计划</button>
@@ -171,10 +179,10 @@ export default function App() {
               {msg.role === 'assistant' && <DefinitelyNotGPTIcon small />}
               <div className="message-content"><p>{msg.text}</p>{msg.role === 'assistant' && msg.seconds !== undefined && <div className="thought-meta">已思考{msg.seconds}秒，耗费0token，因为用户已经自己回答了问题</div>}{msg.role === 'assistant' && <div className="message-tools"><button title="复制" onClick={() => copyMessage(msg)}>{copied === msg.id ? <Check size={15} /> : <Copy size={15} />}</button><button title="好回答" onClick={() => alert('感谢你的反馈')}><ThumbsUp size={15} /></button><button title="改进回答" onClick={() => alert('感谢你的反馈')}><ThumbsDown size={15} /></button></div>}</div>
             </div>)}
-            {thinking && <div className="message assistant"><DefinitelyNotGPTIcon small /><div className="thinking"><span className="spinner" />正在思考 · {effort.name}（{effort.seconds} 秒）</div></div>}
+            {activeThinking && <div className="message assistant"><DefinitelyNotGPTIcon small /><div className="thinking"><span className="spinner" />正在思考 · {activeThinking.name}（{activeThinking.seconds} 秒）</div></div>}
             <div ref={endRef} />
           </div>
-          <div className="bottom-composer"><Composer input={input} setInput={setInput} send={send} toolsOpen={toolsOpen} setToolsOpen={setToolsOpen} fileRef={fileRef} thinking={thinking} language={language} /><p className="disclaimer">DefinitelyNotGPT 也可能会犯错。请核查重要信息。</p></div>
+          <div className="bottom-composer"><Composer input={input} setInput={setInput} send={send} toolsOpen={toolsOpen} setToolsOpen={setToolsOpen} fileRef={fileRef} thinking={!!activeThinking} language={language} /><p className="disclaimer">DefinitelyNotGPT 也可能会犯错。请核查重要信息。</p></div>
         </div>}
       </section>}
     </main>
