@@ -6,16 +6,16 @@ type Message = { id: number; role: 'user' | 'assistant'; text: string; seconds?:
 type Chat = { id: number; title: string; messages: Message[] }
 
 const models = [
-  { id: '5.2-instant', name: 'GPT-5.2 Instant', desc: '快速回答日常问题', badge: '' },
-  { id: '5.2-thinking', name: 'GPT-5.2 Thinking', desc: '更难的问题，更深入的思考', badge: '' },
-  { id: '5.2-pro', name: 'GPT-5.2 Pro', desc: '研究与复杂任务的最佳选择', badge: 'PRO' },
+  { id: 'codex-max', name: 'gpt-5.1-codex-max', desc: '适合长时间、复杂的编程任务', badge: 'MAX' },
+  { id: 'codex', name: 'gpt-5.1-codex', desc: '适合日常编程与代码审查', badge: '' },
+  { id: 'codex-mini', name: 'gpt-5.1-codex-mini', desc: '更快、更轻量的编程模型', badge: 'MINI' },
 ]
 const efforts = [
-  { name: 'Instant', seconds: 10 },
-  { name: 'Light', seconds: 20 },
-  { name: 'Standard', seconds: 30 },
-  { name: 'Extended', seconds: 40 },
-  { name: 'Heavy', seconds: 50 },
+  { name: 'Minimal', seconds: 10 },
+  { name: 'Low', seconds: 20 },
+  { name: 'Medium', seconds: 30 },
+  { name: 'High', seconds: 40 },
+  { name: 'Extra High', seconds: 50 },
 ]
 
 function DefinitelyNotGPTIcon({ small = false }: { small?: boolean }) {
