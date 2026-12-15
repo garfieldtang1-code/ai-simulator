@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowUp, AudioLines, Check, ChevronDown, ChevronRight, Copy, FileText, Globe2, Image, Infinity as InfinityIcon, Lightbulb, Menu, MessageSquare, MoreHorizontal, PanelLeft, Pencil, Plus, Search, Settings, Share, Sparkles, ThumbsDown, ThumbsUp, Trash2, User, X, Zap } from 'lucide-react'
+import { ArrowLeft, ArrowUp, Check, ChevronDown, ChevronRight, Copy, FileText, Globe2, Image, Infinity as InfinityIcon, Lightbulb, Menu, MessageSquare, MoreHorizontal, PanelLeft, Pencil, Plus, Search, Settings, Share, Sparkles, ThumbsDown, ThumbsUp, Trash2, User, X, Zap } from 'lucide-react'
 import './App.css'
 
 type Message = { id: number; role: 'user' | 'assistant'; text: string; seconds?: number }
@@ -42,7 +42,6 @@ export default function App() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [thinking, setThinking] = useState(false)
-  const [voice, setVoice] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [settingsTab, setSettingsTab] = useState<'general' | 'personalization'>('general')
   const [fontSize, setFontSize] = useState<'compact' | 'standard' | 'large'>('standard')
@@ -62,7 +61,7 @@ export default function App() {
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages, thinking])
   useEffect(() => {
-    const close = (e: KeyboardEvent) => { if (e.key === 'Escape') { setSearchOpen(false); setModelOpen(false); setToolsOpen(false); setVoice(false); setSettingsOpen(false); setPricingOpen(false) } }
+    const close = (e: KeyboardEvent) => { if (e.key === 'Escape') { setSearchOpen(false); setModelOpen(false); setToolsOpen(false); setSettingsOpen(false); setPricingOpen(false) } }
     const syncUsage = () => { setUsageOpen(window.location.hash === '#usage'); setProfileOpen(window.location.hash === '#profile') }
     window.addEventListener('keydown', close)
     window.addEventListener('hashchange', syncUsage)
@@ -153,7 +152,7 @@ export default function App() {
       {profileOpen ? <ProfilePage language={language} chatCount={chats.length} onUsage={showUsage} onSettings={() => setSettingsOpen(true)} onUpgrade={() => { setPricingOpen(true); setStockMessage('') }} /> : usageOpen ? <UsagePage language={language} onUpgrade={() => { setPricingOpen(true); setStockMessage('') }} /> : <section className={`conversation ${messages.length ? 'has-messages' : ''}`}>
         {!messages.length ? <div className="welcome">
           <div className="welcome-title"><div className="antigravity-logo">D</div><h1>{language === 'zh' ? '很高兴见到你，User。接下来做什么？' : 'Good to see you, User. What’s next?'}</h1></div>
-          <Composer input={input} setInput={setInput} send={send} toolsOpen={toolsOpen} setToolsOpen={setToolsOpen} fileRef={fileRef} voice={voice} setVoice={setVoice} thinking={thinking} language={language} />
+          <Composer input={input} setInput={setInput} send={send} toolsOpen={toolsOpen} setToolsOpen={setToolsOpen} fileRef={fileRef} thinking={thinking} language={language} />
           {showSuggestions && <div className="suggestions">
             <button onClick={() => send('帮我构思一个创意项目')}><Sparkles size={16} />构思创意</button>
             <button onClick={() => send('帮我制定今天的学习计划')}><Lightbulb size={16} />制定计划</button>
@@ -169,7 +168,7 @@ export default function App() {
             {thinking && <div className="message assistant"><DefinitelyNotGPTIcon small /><div className="thinking"><span className="spinner" />正在思考 · {effort.name}（{effort.seconds} 秒）</div></div>}
             <div ref={endRef} />
           </div>
-          <div className="bottom-composer"><Composer input={input} setInput={setInput} send={send} toolsOpen={toolsOpen} setToolsOpen={setToolsOpen} fileRef={fileRef} voice={voice} setVoice={setVoice} thinking={thinking} language={language} /><p className="disclaimer">DefinitelyNotGPT 也可能会犯错。请核查重要信息。</p></div>
+          <div className="bottom-composer"><Composer input={input} setInput={setInput} send={send} toolsOpen={toolsOpen} setToolsOpen={setToolsOpen} fileRef={fileRef} thinking={thinking} language={language} /><p className="disclaimer">DefinitelyNotGPT 也可能会犯错。请核查重要信息。</p></div>
         </div>}
       </section>}
     </main>
@@ -199,7 +198,6 @@ export default function App() {
       </div>
     </div>}
     {pendingQuestion && <div className="modal-backdrop opinion-backdrop"><div className="opinion-modal" role="dialog" aria-modal="true" aria-labelledby="opinion-title"><div className="opinion-heading"><div><span className="opinion-eyebrow">先听听你的想法</span><h2 id="opinion-title">你自己对这个问题有什么看法吗？</h2></div><button className="icon-btn" aria-label="关闭" onClick={() => setPendingQuestion('')}><X size={20} /></button></div><div className="question-preview">{pendingQuestion}</div><textarea autoFocus aria-label="输入你自己的看法" placeholder="写下你的看法，DefinitelyNotGPT 会认真思考……" value={opinion} onChange={e => setOpinion(e.target.value)} onKeyDown={e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') submitOpinion() }} /><div className="opinion-footer"><span>{model.name} · {effort.name} · {effort.seconds} 秒</span><button disabled={!opinion.trim()} onClick={submitOpinion}>提交看法 <ArrowUp size={17} /></button></div></div></div>}
-    {voice && <div className="voice-overlay"><button className="voice-close" onClick={() => setVoice(false)}><X size={22} /></button><div className="voice-orb"><AudioLines size={38} /></div><h2>正在聆听</h2><p>语音模式界面演示</p><button className="end-voice" onClick={() => setVoice(false)}>结束</button></div>}
   </div>
 }
 
@@ -235,7 +233,7 @@ function UsagePage({ language, onUpgrade }: { language: 'zh' | 'en'; onUpgrade: 
   </section>
 }
 
-function Composer({ input, setInput, send, toolsOpen, setToolsOpen, fileRef, voice, setVoice, thinking, language }: any) {
+function Composer({ input, setInput, send, toolsOpen, setToolsOpen, fileRef, thinking, language }: any) {
   return <div className="composer">
     <textarea aria-label="给 DefinitelyNotGPT 发送消息" rows={1} placeholder={language === 'zh' ? '询问任何问题' : 'Ask anything'} value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } }} />
     <div className="composer-tools">
@@ -243,7 +241,7 @@ function Composer({ input, setInput, send, toolsOpen, setToolsOpen, fileRef, voi
         <div className="tools-wrap"><button className="round-tool" title="添加附件和工具" onClick={() => setToolsOpen(!toolsOpen)}><Plus size={21} /></button>{toolsOpen && <><button className="menu-dismiss" aria-label="关闭工具菜单" onClick={() => setToolsOpen(false)} /><div className="tools-menu"><button onClick={() => { fileRef.current?.click(); setToolsOpen(false) }}><Image size={18} />添加照片和文件</button><button onClick={() => { setInput('帮我深入思考：'); setToolsOpen(false) }}><Lightbulb size={18} />深入思考</button><button onClick={() => { setInput('请搜索并总结：'); setToolsOpen(false) }}><Globe2 size={18} />网络搜索</button></div></>}</div>
         <button className="tool-text" onClick={() => setToolsOpen(!toolsOpen)}>工具</button>
       </div>
-      <div className="right-tools"><button className={`round-tool voice-button ${voice ? 'active' : ''}`} title="语音模式" onClick={() => setVoice(true)}><AudioLines size={20} /></button><button className="send-btn" aria-label="发送消息" disabled={!input.trim() || thinking} onClick={() => send()}><ArrowUp size={20} /></button></div>
+      <div className="right-tools"><button className="send-btn" aria-label="发送消息" disabled={!input.trim() || thinking} onClick={() => send()}><ArrowUp size={20} /></button></div>
     </div>
     <input ref={fileRef} type="file" hidden onChange={e => { const file = e.target.files?.[0]; if (file) setInput(`请分析文件：${file.name}`) }} />
   </div>
