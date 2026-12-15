@@ -6,12 +6,14 @@ type Message = { id: number; role: 'user' | 'assistant'; text: string; seconds?:
 type Chat = { id: number; title: string; messages: Message[] }
 
 const models = [
-  { id: 'codex-max', name: 'gpt-5.1-codex-max', desc: '适合长时间、复杂的编程任务', badge: 'MAX' },
-  { id: 'codex', name: 'gpt-5.1-codex', desc: '适合日常编程与代码审查', badge: '' },
-  { id: 'codex-mini', name: 'gpt-5.1-codex-mini', desc: '更快、更轻量的编程模型', badge: 'MINI' },
+  { id: 'neon', name: 'Gemini 4 Neon High', desc: '最新的 Gemini 编程模型', badge: 'New', vendor: 'gemini' },
+  { id: 'carbon', name: 'Gemini 4 Carbon Medium', desc: '均衡速度与推理能力', badge: '', vendor: 'gemini' },
+  { id: 'hydrogen', name: 'Gemini 4 Hydrogen Medium', desc: '轻量高效的编程模型', badge: '', vendor: 'gemini' },
+  { id: 'orchestrator', name: 'Orchestrator Gemini 4 Neon High', desc: '协调多个代理完成复杂任务', badge: 'New', vendor: 'orchestrator' },
+  { id: 'opus', name: 'Claude Opus 5.5 Medium', desc: '深入处理复杂任务', badge: '', vendor: 'claude' },
+  { id: 'sonnet', name: 'Claude Sonnet 5.5 Medium', desc: '快速处理日常任务', badge: '', vendor: 'claude' },
 ]
 const efforts = [
-  { name: 'Minimal', seconds: 10 },
   { name: 'Low', seconds: 20 },
   { name: 'Medium', seconds: 30 },
   { name: 'High', seconds: 40 },
@@ -27,7 +29,8 @@ export default function App() {
   const [activeId, setActiveId] = useState<number | null>(null)
   const [input, setInput] = useState('')
   const [model, setModel] = useState(models[0])
-  const [effort, setEffort] = useState(efforts[2])
+  const [hoveredModel, setHoveredModel] = useState(models[0])
+  const [effort, setEffort] = useState(efforts[1])
   const [pendingQuestion, setPendingQuestion] = useState('')
   const [opinion, setOpinion] = useState('')
   const [modelOpen, setModelOpen] = useState(false)
@@ -110,12 +113,15 @@ export default function App() {
           <button className="icon-btn mobile-menu" aria-label="打开侧边栏" onClick={() => setMobileSidebar(true)}><Menu size={20} /></button>
           <div className="model-wrap">
             <button className="model-trigger" onClick={() => setModelOpen(!modelOpen)} aria-expanded={modelOpen}><span>{model.name}</span><ChevronDown size={16} /></button>
-            {modelOpen && <><button className="menu-dismiss" aria-label="关闭模型菜单" onClick={() => setModelOpen(false)} /><div className="model-menu">
-              <div className="menu-heading">模型</div>
-              {models.map(m => <button className="model-option" key={m.id} onClick={() => setModel(m)}><DefinitelyNotGPTIcon small /><span><strong>{m.name} {m.badge && <em>{m.badge}</em>}</strong><small>{m.desc}</small></span>{model.id === m.id && <Check size={17} />}</button>)}
-              <div className="menu-separator" />
-              <div className="effort-label">思考强度 <span>{effort.seconds} 秒</span></div>
-              <div className="effort-row">{efforts.map(e => <button key={e.name} title={`思考 ${e.seconds} 秒`} className={effort.name === e.name ? 'active' : ''} onClick={() => setEffort(e)}>{e.name}</button>)}</div>
+            {modelOpen && <><button className="menu-dismiss" aria-label="关闭模型菜单" onClick={() => setModelOpen(false)} /><div className="model-menu antigravity-menu">
+              <div className="ag-model-list">
+                <div className="menu-heading">Model</div>
+                {models.map(m => <button className={`model-option ag-option ${hoveredModel.id === m.id ? 'hovered' : ''}`} key={m.id} onMouseEnter={() => setHoveredModel(m)} onFocus={() => setHoveredModel(m)} onClick={() => setModel(m)}><span className={`vendor-icon ${m.vendor}`}>{m.vendor === 'claude' ? '✳' : m.vendor === 'orchestrator' ? '' : '✦'}</span><span><strong>{m.name} {m.badge && <em>{m.badge}</em>}</strong></span>{model.id === m.id ? <Check size={16} /> : <ChevronRight size={14} />}</button>)}
+                <div className="menu-separator" />
+                <button className="ag-usage" onClick={() => alert('当前用量：0 token')}><span>◷</span> View Usage <ChevronRight size={14} /></button>
+                <div className="ag-plan"><span><strong>DefinitelyNotGPT Pro</strong><small>Higher limits on AI Ultra</small></span><button onClick={() => alert('你已经在使用最高等级')}>Upgrade to AI Ultra</button></div>
+              </div>
+              <div className="ag-effort-menu"><div className="ag-effort-model">{hoveredModel.name}</div>{efforts.map(e => <button key={e.name} className={effort.name === e.name ? 'active' : ''} onClick={() => { setModel(hoveredModel); setEffort(e); setModelOpen(false) }}><span>{e.name}</span><small>{e.seconds}s</small>{effort.name === e.name && <Check size={15} />}</button>)}</div>
             </div></>}
           </div>
         </div>
@@ -127,7 +133,7 @@ export default function App() {
 
       <section className={`conversation ${messages.length ? 'has-messages' : ''}`}>
         {!messages.length ? <div className="welcome">
-          <div className="welcome-title"><DefinitelyNotGPTIcon /><h1>有什么可以帮忙的？</h1></div>
+          <div className="welcome-title"><div className="antigravity-logo">A</div><h1>Good to see you, User. What’s next?</h1></div>
           <Composer input={input} setInput={setInput} send={send} toolsOpen={toolsOpen} setToolsOpen={setToolsOpen} fileRef={fileRef} voice={voice} setVoice={setVoice} thinking={thinking} />
           <div className="suggestions">
             <button onClick={() => send('帮我构思一个创意项目')}><Sparkles size={16} />构思创意</button>
