@@ -6,12 +6,12 @@ type Message = { id: number; role: 'user' | 'assistant'; text: string; seconds?:
 type Chat = { id: number; title: string; messages: Message[] }
 
 const models = [
-  { id: 'neon', name: 'Gemini 4 Neon High', desc: '最新的 Gemini 编程模型', badge: 'New', vendor: 'gemini' },
-  { id: 'carbon', name: 'Gemini 4 Carbon Medium', desc: '均衡速度与推理能力', badge: '', vendor: 'gemini' },
-  { id: 'hydrogen', name: 'Gemini 4 Hydrogen Medium', desc: '轻量高效的编程模型', badge: '', vendor: 'gemini' },
-  { id: 'orchestrator', name: 'Orchestrator Gemini 4 Neon High', desc: '协调多个代理完成复杂任务', badge: 'New', vendor: 'orchestrator' },
-  { id: 'opus', name: 'Claude Opus 5.5 Medium', desc: '深入处理复杂任务', badge: '', vendor: 'claude' },
-  { id: 'sonnet', name: 'Claude Sonnet 5.5 Medium', desc: '快速处理日常任务', badge: '', vendor: 'claude' },
+  { id: 'neon', name: 'Gemini 4 Neon', desc: '最新的 Gemini 编程模型', badge: 'New', vendor: 'gemini' },
+  { id: 'carbon', name: 'Gemini 4 Carbon', desc: '均衡速度与推理能力', badge: '', vendor: 'gemini' },
+  { id: 'hydrogen', name: 'Gemini 4 Hydrogen', desc: '轻量高效的编程模型', badge: '', vendor: 'gemini' },
+  { id: 'orchestrator', name: 'Orchestrator Gemini 4 Neon', desc: '协调多个代理完成复杂任务', badge: 'New', vendor: 'orchestrator' },
+  { id: 'opus', name: 'Claude Opus 5.5', desc: '深入处理复杂任务', badge: '', vendor: 'claude' },
+  { id: 'sonnet', name: 'Claude Sonnet 5.5', desc: '快速处理日常任务', badge: '', vendor: 'claude' },
 ]
 const efforts = [
   { name: 'Low', seconds: 20 },
@@ -31,6 +31,8 @@ export default function App() {
   const [model, setModel] = useState(models[0])
   const [hoveredModel, setHoveredModel] = useState(models[0])
   const [effort, setEffort] = useState(efforts[1])
+  const [pendingEffort, setPendingEffort] = useState(efforts[1])
+  const [modelStep, setModelStep] = useState<'models' | 'efforts'>('models')
   const [pendingQuestion, setPendingQuestion] = useState('')
   const [opinion, setOpinion] = useState('')
   const [modelOpen, setModelOpen] = useState(false)
@@ -112,16 +114,16 @@ export default function App() {
           {!sidebarOpen && <button className="icon-btn desktop-open" aria-label="展开侧边栏" onClick={() => setSidebarOpen(true)}><PanelLeft size={19} /></button>}
           <button className="icon-btn mobile-menu" aria-label="打开侧边栏" onClick={() => setMobileSidebar(true)}><Menu size={20} /></button>
           <div className="model-wrap">
-            <button className="model-trigger" onClick={() => setModelOpen(!modelOpen)} aria-expanded={modelOpen}><span>{model.name}</span><ChevronDown size={16} /></button>
-            {modelOpen && <><button className="menu-dismiss" aria-label="关闭模型菜单" onClick={() => setModelOpen(false)} /><div className="model-menu antigravity-menu">
+            <button className="model-trigger" onClick={() => { setModelOpen(!modelOpen); setModelStep('models'); setHoveredModel(model); setPendingEffort(effort) }} aria-expanded={modelOpen}><span>{model.name} {effort.name}</span><ChevronDown size={16} /></button>
+            {modelOpen && <><button className="menu-dismiss" aria-label="关闭模型菜单" onClick={() => setModelOpen(false)} /><div className={`model-menu antigravity-menu ${modelStep === 'models' ? 'models-only' : ''}`}>
               <div className="ag-model-list">
                 <div className="menu-heading">Model</div>
-                {models.map(m => <button className={`model-option ag-option ${hoveredModel.id === m.id ? 'hovered' : ''}`} key={m.id} onMouseEnter={() => setHoveredModel(m)} onFocus={() => setHoveredModel(m)} onClick={() => setModel(m)}><span className={`vendor-icon ${m.vendor}`}>{m.vendor === 'claude' ? '✳' : m.vendor === 'orchestrator' ? '' : '✦'}</span><span><strong>{m.name} {m.badge && <em>{m.badge}</em>}</strong></span>{model.id === m.id ? <Check size={16} /> : <ChevronRight size={14} />}</button>)}
+                {models.map(m => <button className={`model-option ag-option ${hoveredModel.id === m.id ? 'hovered' : ''}`} key={m.id} onClick={() => { setHoveredModel(m); setPendingEffort(effort); setModelStep('efforts') }}><span className={`vendor-icon ${m.vendor}`}>{m.vendor === 'claude' ? '✳' : m.vendor === 'orchestrator' ? '' : '✦'}</span><span><strong>{m.name} {m.badge && <em>{m.badge}</em>}</strong></span>{model.id === m.id ? <Check size={16} /> : <ChevronRight size={14} />}</button>)}
                 <div className="menu-separator" />
                 <button className="ag-usage" onClick={() => alert('当前用量：0 token')}><span>◷</span> View Usage <ChevronRight size={14} /></button>
                 <div className="ag-plan"><span><strong>DefinitelyNotGPT Pro</strong><small>Higher limits on AI Ultra</small></span><button onClick={() => alert('你已经在使用最高等级')}>Upgrade to AI Ultra</button></div>
               </div>
-              <div className="ag-effort-menu"><div className="ag-effort-model">{hoveredModel.name}</div>{efforts.map(e => <button key={e.name} className={effort.name === e.name ? 'active' : ''} onClick={() => { setModel(hoveredModel); setEffort(e); setModelOpen(false) }}><span>{e.name}</span><small>{e.seconds}s</small>{effort.name === e.name && <Check size={15} />}</button>)}</div>
+              {modelStep === 'efforts' && <div className="ag-effort-menu"><div className="ag-effort-model">{hoveredModel.name}</div>{efforts.map(e => <button key={e.name} className={pendingEffort.name === e.name ? 'active' : ''} onClick={() => setPendingEffort(e)}><span>{e.name}</span><small>{e.seconds}s</small>{pendingEffort.name === e.name && <Check size={15} />}</button>)}<button className="ag-confirm" onClick={() => { setModel(hoveredModel); setEffort(pendingEffort); setModelOpen(false); setModelStep('models') }}>确定</button></div>}
             </div></>}
           </div>
         </div>
