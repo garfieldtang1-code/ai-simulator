@@ -50,6 +50,7 @@ export default function App() {
   const [theme, setTheme] = useState<'gray' | 'white' | 'dark'>('gray')
   const [copied, setCopied] = useState<number | null>(null)
   const [usageOpen, setUsageOpen] = useState(() => window.location.hash === '#usage')
+  const [profileOpen, setProfileOpen] = useState(() => window.location.hash === '#profile')
   const fileRef = useRef<HTMLInputElement>(null)
   const endRef = useRef<HTMLDivElement>(null)
   const activeChat = chats.find(c => c.id === activeId)
@@ -58,14 +59,15 @@ export default function App() {
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages, thinking])
   useEffect(() => {
     const close = (e: KeyboardEvent) => { if (e.key === 'Escape') { setSearchOpen(false); setModelOpen(false); setToolsOpen(false); setVoice(false); setSettingsOpen(false); setPricingOpen(false) } }
-    const syncUsage = () => setUsageOpen(window.location.hash === '#usage')
+    const syncUsage = () => { setUsageOpen(window.location.hash === '#usage'); setProfileOpen(window.location.hash === '#profile') }
     window.addEventListener('keydown', close)
     window.addEventListener('hashchange', syncUsage)
     return () => { window.removeEventListener('keydown', close); window.removeEventListener('hashchange', syncUsage) }
   }, [])
 
-  function showUsage() { window.location.hash = 'usage'; setUsageOpen(true); setModelOpen(false) }
-  function closeUsage() { window.location.hash = ''; setUsageOpen(false) }
+  function showUsage() { window.location.hash = 'usage'; setUsageOpen(true); setProfileOpen(false); setModelOpen(false); setMobileSidebar(false) }
+  function showProfile() { window.location.hash = 'profile'; setProfileOpen(true); setUsageOpen(false); setModelOpen(false); setMobileSidebar(false) }
+  function closeUsage() { window.location.hash = ''; setUsageOpen(false); setProfileOpen(false) }
   function newChat() { closeUsage(); setActiveId(null); setInput(''); setMobileSidebar(false) }
   function send(text = input) {
     const clean = text.trim()
@@ -114,17 +116,17 @@ export default function App() {
         </div>)}
       </div>
       <div className="sidebar-bottom">
-        <button className="profile" onClick={() => alert('个人设置将在后续版本开放。')}><span className="avatar">U</span><span><strong>User</strong><small>{language === 'zh' ? '免费版' : 'Free plan'}</small></span><MoreHorizontal size={18} /></button>
+        <button className="profile" onClick={showProfile} aria-label={language === 'zh' ? '打开 User 个人页面' : 'Open User profile'}><span className="avatar">U</span><span><strong>User</strong><small>{language === 'zh' ? '免费版' : 'Free plan'}</small></span><MoreHorizontal size={18} /></button>
       </div>
     </aside>
 
     <main className="main-panel">
       <header className="topbar">
         <div className="topbar-left">
-          {usageOpen && <button className="usage-back-top" onClick={closeUsage}><ArrowLeft size={17} />返回聊天</button>}
+          {(usageOpen || profileOpen) && <button className="usage-back-top" onClick={closeUsage}><ArrowLeft size={17} />返回聊天</button>}
           {!sidebarOpen && <button className="icon-btn desktop-open" aria-label="展开侧边栏" onClick={() => setSidebarOpen(true)}><PanelLeft size={19} /></button>}
           <button className="icon-btn mobile-menu" aria-label="打开侧边栏" onClick={() => setMobileSidebar(true)}><Menu size={20} /></button>
-          {!usageOpen && <div className="model-wrap">
+          {!usageOpen && !profileOpen && <div className="model-wrap">
             <button className="model-trigger" onClick={() => { setModelOpen(!modelOpen); setModelStep('models'); setHoveredModel(model); setPendingEffort(effort) }} aria-expanded={modelOpen}><span>{model.name} {effort.name}</span><ChevronDown size={16} /></button>
             {modelOpen && <><button className="menu-dismiss" aria-label="关闭模型菜单" onClick={() => setModelOpen(false)} /><div className={`model-menu antigravity-menu ${modelStep === 'models' ? 'models-only' : ''}`}>
               <div className="ag-model-list">
@@ -144,7 +146,7 @@ export default function App() {
         </div>
       </header>
 
-      {usageOpen ? <UsagePage language={language} onUpgrade={() => { setPricingOpen(true); setStockMessage('') }} /> : <section className={`conversation ${messages.length ? 'has-messages' : ''}`}>
+      {profileOpen ? <ProfilePage language={language} chatCount={chats.length} onUsage={showUsage} onSettings={() => setSettingsOpen(true)} onUpgrade={() => { setPricingOpen(true); setStockMessage('') }} /> : usageOpen ? <UsagePage language={language} onUpgrade={() => { setPricingOpen(true); setStockMessage('') }} /> : <section className={`conversation ${messages.length ? 'has-messages' : ''}`}>
         {!messages.length ? <div className="welcome">
           <div className="welcome-title"><div className="antigravity-logo">D</div><h1>{language === 'zh' ? '很高兴见到你，User。接下来做什么？' : 'Good to see you, User. What’s next?'}</h1></div>
           <Composer input={input} setInput={setInput} send={send} toolsOpen={toolsOpen} setToolsOpen={setToolsOpen} fileRef={fileRef} voice={voice} setVoice={setVoice} thinking={thinking} language={language} />
@@ -174,6 +176,22 @@ export default function App() {
     {pendingQuestion && <div className="modal-backdrop opinion-backdrop"><div className="opinion-modal" role="dialog" aria-modal="true" aria-labelledby="opinion-title"><div className="opinion-heading"><div><span className="opinion-eyebrow">先听听你的想法</span><h2 id="opinion-title">你自己对这个问题有什么看法吗？</h2></div><button className="icon-btn" aria-label="关闭" onClick={() => setPendingQuestion('')}><X size={20} /></button></div><div className="question-preview">{pendingQuestion}</div><textarea autoFocus aria-label="输入你自己的看法" placeholder="写下你的看法，DefinitelyNotGPT 会认真思考……" value={opinion} onChange={e => setOpinion(e.target.value)} onKeyDown={e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') submitOpinion() }} /><div className="opinion-footer"><span>{model.name} · {effort.name} · {effort.seconds} 秒</span><button disabled={!opinion.trim()} onClick={submitOpinion}>提交看法 <ArrowUp size={17} /></button></div></div></div>}
     {voice && <div className="voice-overlay"><button className="voice-close" onClick={() => setVoice(false)}><X size={22} /></button><div className="voice-orb"><AudioLines size={38} /></div><h2>正在聆听</h2><p>语音模式界面演示</p><button className="end-voice" onClick={() => setVoice(false)}>结束</button></div>}
   </div>
+}
+
+function ProfilePage({ language, chatCount, onUsage, onSettings, onUpgrade }: { language: 'zh' | 'en'; chatCount: number; onUsage: () => void; onSettings: () => void; onUpgrade: () => void }) {
+  const zh = language === 'zh'
+  return <section className="profile-page" aria-labelledby="profile-title">
+    <div className="profile-container">
+      <div className="profile-hero"><div className="profile-avatar-large">U</div><div><span className="usage-kicker">DEFINITELYNOTGPT ACCOUNT</span><h1 id="profile-title">User</h1><p>{zh ? '管理你的账号、套餐和偏好设置。' : 'Manage your account, plan and preferences.'}</p></div><span className="free-badge"><span />Free</span></div>
+      <div className="profile-stat-grid"><div><span>{zh ? '当前套餐' : 'Current plan'}</span><strong>Free</strong><small>{zh ? '永久免费' : 'Free forever'}</small></div><div><span>{zh ? '本次访问的聊天' : 'Chats this visit'}</span><strong>{chatCount}</strong><small>{zh ? '每次打开均无历史聊天' : 'No history on a new visit'}</small></div><div><span>{zh ? '已消耗 Token' : 'Tokens used'}</span><strong>0</strong><small>{zh ? '额度永远不会用完' : 'Your quota never runs out'}</small></div></div>
+      <section className="profile-plan-card"><div><span className="profile-section-label">{zh ? '我的套餐' : 'My plan'}</span><h2>DefinitelyNotGPT Free</h2><p>{zh ? '无限对话、无限 Token，所有额度始终保持充足。' : 'Unlimited chats and tokens. Your allowance always stays full.'}</p></div><button onClick={onUpgrade}>{zh ? '查看套餐' : 'View plans'}<ChevronRight size={16} /></button></section>
+      <div className="profile-links">
+        <button onClick={onUsage}><span className="profile-link-icon"><InfinityIcon size={21} /></span><span><strong>{zh ? '用量与额度' : 'Usage & limits'}</strong><small>{zh ? '查看无限对话和 Token 额度' : 'View unlimited chat and token allowances'}</small></span><ChevronRight size={18} /></button>
+        <button onClick={onSettings}><span className="profile-link-icon"><Settings size={20} /></span><span><strong>{zh ? '通用设置' : 'General settings'}</strong><small>{zh ? '调整语言和背景颜色' : 'Change language and appearance'}</small></span><ChevronRight size={18} /></button>
+      </div>
+      <div className="profile-account-note"><User size={18} /><span>{zh ? '你正在以 User 身份使用 DefinitelyNotGPT。' : 'You are using DefinitelyNotGPT as User.'}</span></div>
+    </div>
+  </section>
 }
 
 function UsagePage({ language, onUpgrade }: { language: 'zh' | 'en'; onUpgrade: () => void }) {
