@@ -5,11 +5,6 @@ import './App.css'
 type Message = { id: number; role: 'user' | 'assistant'; text: string; seconds?: number }
 type Chat = { id: number; title: string; messages: Message[] }
 
-const starterChats: Chat[] = [
-  { id: 1, title: 'AI 模拟器产品构想', messages: [] },
-  { id: 2, title: 'JazzTown 官网设计', messages: [] },
-  { id: 3, title: '周末学习计划', messages: [] },
-]
 const models = [
   { id: '5.2', name: 'HumanGPT 5.2', desc: '适用于日常任务', badge: '' },
   { id: '5.2-thinking', name: 'HumanGPT 5.2 Thinking', desc: '更难的问题，更深入的思考', badge: 'PRO' },
@@ -28,7 +23,7 @@ function HumanIcon({ small = false }: { small?: boolean }) {
 }
 
 export default function App() {
-  const [chats, setChats] = useState<Chat[]>(starterChats)
+  const [chats, setChats] = useState<Chat[]>([])
   const [activeId, setActiveId] = useState<number | null>(null)
   const [input, setInput] = useState('')
   const [model, setModel] = useState(models[0])
