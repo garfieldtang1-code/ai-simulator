@@ -99,7 +99,7 @@ export default function App() {
         </div>)}
       </div>
       <div className="sidebar-bottom">
-        <button className="profile" onClick={() => alert('个人设置将在后续版本开放。')}><span className="avatar">G</span><span><strong>Garfield</strong><small>免费版</small></span><MoreHorizontal size={18} /></button>
+        <button className="profile" onClick={() => alert('个人设置将在后续版本开放。')}><span className="avatar">U</span><span><strong>User</strong><small>免费版</small></span><MoreHorizontal size={18} /></button>
       </div>
     </aside>
 
