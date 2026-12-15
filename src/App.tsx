@@ -164,7 +164,7 @@ export default function App() {
           <div className="messages">
             {messages.map(msg => <div className={`message ${msg.role}`} key={msg.id}>
               {msg.role === 'assistant' && <DefinitelyNotGPTIcon small />}
-              <div className="message-content"><p>{msg.text}</p>{msg.role === 'assistant' && msg.seconds !== undefined && <div className="thought-meta">已思考{msg.seconds}秒，耗费0token</div>}{msg.role === 'assistant' && <div className="message-tools"><button title="复制" onClick={() => copyMessage(msg)}>{copied === msg.id ? <Check size={15} /> : <Copy size={15} />}</button><button title="好回答" onClick={() => alert('感谢你的反馈')}><ThumbsUp size={15} /></button><button title="改进回答" onClick={() => alert('感谢你的反馈')}><ThumbsDown size={15} /></button></div>}</div>
+              <div className="message-content"><p>{msg.text}</p>{msg.role === 'assistant' && msg.seconds !== undefined && <div className="thought-meta">已思考{msg.seconds}秒，耗费0token，因为用户已经自己回答了问题</div>}{msg.role === 'assistant' && <div className="message-tools"><button title="复制" onClick={() => copyMessage(msg)}>{copied === msg.id ? <Check size={15} /> : <Copy size={15} />}</button><button title="好回答" onClick={() => alert('感谢你的反馈')}><ThumbsUp size={15} /></button><button title="改进回答" onClick={() => alert('感谢你的反馈')}><ThumbsDown size={15} /></button></div>}</div>
             </div>)}
             {thinking && <div className="message assistant"><DefinitelyNotGPTIcon small /><div className="thinking"><span className="spinner" />正在思考 · {effort.name}（{effort.seconds} 秒）</div></div>}
             <div ref={endRef} />
